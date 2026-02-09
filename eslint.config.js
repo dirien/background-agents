@@ -19,6 +19,8 @@ export default tseslint.config(
       "**/*.d.ts",
       // Bundled/generated files
       "packages/modal-infra/**/*.js",
+      // Pulumi auto-generated TF module bridge SDKs
+      "pulumi/sdks/**",
     ],
   },
 

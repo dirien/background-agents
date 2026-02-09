@@ -13,7 +13,11 @@ resource "null_resource" "modal_secrets" {
 
   triggers = {
     # Re-run when secrets configuration changes
-    secrets_hash = sha256(local.secrets_json)
+    secrets_hash       = sha256(local.secrets_json)
+    # Stored in triggers so destroy provisioner can access via self.triggers
+    modal_token_id     = var.modal_token_id
+    modal_token_secret = var.modal_token_secret
+    secrets_json       = local.secrets_json
   }
 
   provisioner "local-exec" {
@@ -26,6 +30,18 @@ resource "null_resource" "modal_secrets" {
       SECRETS_JSON       = local.secrets_json
     }
   }
+
+  provisioner "local-exec" {
+    when        = destroy
+    command     = "${path.module}/scripts/delete-secrets.sh"
+    interpreter = ["bash"]
+
+    environment = {
+      MODAL_TOKEN_ID     = self.triggers.modal_token_id
+      MODAL_TOKEN_SECRET = self.triggers.modal_token_secret
+      SECRETS_JSON       = self.triggers.secrets_json
+    }
+  }
 }
 
 # Create Modal volume
@@ -33,7 +49,10 @@ resource "null_resource" "modal_volume" {
   count = var.volume_name != null ? 1 : 0
 
   triggers = {
-    volume_name = var.volume_name
+    volume_name        = var.volume_name
+    # Stored in triggers so destroy provisioner can access via self.triggers
+    modal_token_id     = var.modal_token_id
+    modal_token_secret = var.modal_token_secret
   }
 
   provisioner "local-exec" {
@@ -42,6 +61,18 @@ resource "null_resource" "modal_volume" {
     environment = {
       MODAL_TOKEN_ID     = var.modal_token_id
       MODAL_TOKEN_SECRET = var.modal_token_secret
+    }
+  }
+
+  provisioner "local-exec" {
+    when    = destroy
+    command = "${path.module}/scripts/delete-volume.sh"
+    interpreter = ["bash"]
+
+    environment = {
+      MODAL_TOKEN_ID     = self.triggers.modal_token_id
+      MODAL_TOKEN_SECRET = self.triggers.modal_token_secret
+      VOLUME_NAME        = self.triggers.volume_name
     }
   }
 }
@@ -56,6 +87,9 @@ resource "null_resource" "modal_deploy" {
     # Ensure secrets and volume are created first
     secrets_created = length(var.secrets) > 0 ? null_resource.modal_secrets[0].id : "no-secrets"
     volume_created  = var.volume_name != null ? null_resource.modal_volume[0].id : "no-volume"
+    # Stored in triggers so destroy provisioner can access via self.triggers
+    modal_token_id     = var.modal_token_id
+    modal_token_secret = var.modal_token_secret
   }
 
   provisioner "local-exec" {
@@ -68,6 +102,18 @@ resource "null_resource" "modal_deploy" {
       APP_NAME           = var.app_name
       DEPLOY_PATH        = var.deploy_path
       DEPLOY_MODULE      = var.deploy_module
+    }
+  }
+
+  provisioner "local-exec" {
+    when        = destroy
+    command     = "${path.module}/scripts/destroy.sh"
+    interpreter = ["bash"]
+
+    environment = {
+      MODAL_TOKEN_ID     = self.triggers.modal_token_id
+      MODAL_TOKEN_SECRET = self.triggers.modal_token_secret
+      APP_NAME           = self.triggers.app_name
     }
   }
 

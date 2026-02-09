@@ -1,0 +1,25 @@
+{
+  "name": "@pulumi/cloudflare-kv",
+  "version": "0.0.1",
+  "main": "bin/index.js",
+  "scripts": {
+    "build": "tsc",
+    "postinstall": "node ./scripts/postinstall.js"
+  },
+  "dependencies": {
+    "@pulumi/pulumi": "^3.142.0",
+    "@types/node": "^18",
+    "async-mutex": "^0.5.0",
+    "typescript": "^4.3.5"
+  },
+  "pulumi": {
+    "resource": true,
+    "name": "terraform-module",
+    "version": "0.1.3",
+    "parameterization": {
+      "name": "cloudflare-kv",
+      "version": "0.0.1",
+      "value": "ewogICJtb2R1bGUiOiAiL1VzZXJzL2Rpcmllbi9jb25kdWN0b3Ivd29ya3NwYWNlcy9iYWNrZ3JvdW5kLWFnZW50cy9qZXJ1c2FsZW0vdGVycmFmb3JtL21vZHVsZXMvY2xvdWRmbGFyZS1rdiIsCiAgInBhY2thZ2VOYW1lIjogImNsb3VkZmxhcmUta3YiCn0="
+    }
+  }
+}

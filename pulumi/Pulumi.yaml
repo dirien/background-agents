@@ -1,0 +1,35 @@
+name: open-inspect
+description: Open-Inspect Infrastructure - Migrated from Terraform
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm
+config:
+  pulumi:tags:
+    value:
+      pulumi:template: typescript
+packages:
+  cloudflare-kv:
+    source: terraform-module
+    version: 0.1.3
+    parameters:
+      - ../terraform/modules/cloudflare-kv
+      - cloudflare-kv
+  cloudflare-worker:
+    source: terraform-module
+    version: 0.1.3
+    parameters:
+      - ../terraform/modules/cloudflare-worker
+      - cloudflare-worker
+  vercel-project:
+    source: terraform-module
+    version: 0.1.3
+    parameters:
+      - ../terraform/modules/vercel-project
+      - vercel-project
+  modal-app:
+    source: terraform-module
+    version: 0.1.3
+    parameters:
+      - /Users/dirien/conductor/workspaces/background-agents/jerusalem/terraform/modules/modal-app
+      - modal-app
